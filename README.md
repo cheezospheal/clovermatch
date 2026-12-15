@@ -5,7 +5,8 @@ You know that one reaction time game that gives you an amount of seconds when yo
 
 In the game, Clovermatch chooses a colour. Then, the player must press the button corresponding to that colour, and then Clovermatch will display the reaction time if the player was correct. If the player was wrong, the game will restart. Additionally, the LEDs and buttons change each round, so the right button is not always red every round, for example. In this way, the LEDs actually have some function in the game! <br>
 
-<img width="477" height="402" alt="clovercover" src="https://github.com/user-attachments/assets/2d028494-aa9c-4486-b2e2-4b917be273ed" />
+<img width="457" height="377" alt="image" src="https://github.com/user-attachments/assets/e695fec6-2270-4fdd-8818-a238f2098c4d" />
+[UPDATED]
 
 ## Summary
 ### Files
@@ -73,9 +74,12 @@ I also added in the footprints according to the guide, and I used the same footp
 ## Routing & Customization
 After looking at the schematic you can take a look at the routing and customization in the PCB editor (clovermatch.kicad_pcb). I'm a beginner to PCB making so the routing is definitely messy and non-symmetrical, but I tried my best to make it work. I also added the GND pour on the back since you can then just use vias to route close to GND traces in the front, so you don't need a GND pour on both sides (the back is cleaner, so it makes more sense to have it on the back). The graphics/text were added using KiCad's built in image converter to change it to a bitmap, and then added to a custom library before being added onto F.Silkscreen as a footprint. Also, make sure to notice the image resizer that is also built into image converter!! I had lots of trouble with trying to resize my footprints since there's no way to do so in KiCad's footprint editor, so you have to use an external website (such as https://kicad-footprint-resizer.streamlit.app/). However, because this footprint's only going to be used as a graphic, you can just resize it in the image converter! Another thing to note is that it's a lot more of a hassle to make an image as a footprint than it is to make text. So I'd recommend planning out what you want on your PCB instead of just trying different things and seeing what works, since that takes a lot more time than necessary. Take advantage of the fact that you can manipulate text to appear as a graphic; for example, I used + signs stretched out to use as sparkles!
 <br><br>
-<img width="441" height="422" alt="image" src="https://github.com/user-attachments/assets/0faa8e78-3e4e-4b9c-a4a2-485dfa912df6" />
+
+<img width="437" height="401" alt="image" src="https://github.com/user-attachments/assets/3e3525ee-1c8f-4e0b-85d0-20c7186eca8b" />
 
 ## Firmware
+NOTE THAT THIS CODE MAY BE OUTDATED! Please look at clover_firmware.py in the repo instead!
+
 For the firmware, I coded it in VS Code using Python (though I'll test it as CircuitPython once I get the actual PCB). You can just open up the code.py in VS Code (or any other applicable software). For this, I mostly used the extra resources I outlined in the beginning, and asked a few of my real-life friends that know Python better than I do for some help with the logic errors and cleaning up the code. It may have some extra logic errors that I'll fix when I can test out the board, but here's an explanation of each part of the only 147-line piece of code.
 
 ### Libraries
@@ -95,13 +99,23 @@ This section imports the specific libraries that I'll be using in the code! A gr
 
 ### Setup
 ```python
+import board
+import digitalio
+import neopixel
+import time
+from digitalio import DigitalInOut, Direction, Pull
+import terminalio
+import adafruit_displayio_ssd1306
+import displayio
+from adafruit_display_text import label
+import random
+
 # sets up display
 displayio.release_displays()
 i2c = board.I2C()
-display_bus = displayio.I2CDisplay(i2c, device_address = 0x3d)
+display_bus = displayio.I2CDisplay(i2c, device_address = 0x3c)
 WIDTH = 128
 HEIGHT = 64
-BORDER = 5
 
 display = adafruit_displayio_ssd1306.SSD1306(display_bus, width=WIDTH, height=HEIGHT)
 
@@ -139,7 +153,6 @@ GREEN = (106, 214, 114)
 LIGHT_GREEN = (158, 242, 163)
 YELLOW = (242, 208, 121)
 LIGHT_YELLOW = (250, 224, 175)
-OFF = (0, 0, 0)
 ```
 This setup contains everything I need to run the OLED, display text on the OLED, onboard the Neopixels, set up the switches, and set some constants for the colours. To set up the OLED, you just need to set an address to it (and make sure to clear the entire OLED before starting). The text is a little more difficult, since you have to make a group and a label inside that group that will allow you display text; I'd recommend the "displays on the OLED screen" video I put in the summary. The NeoPixels are set up with just one line of code, which is to set its pin, how many there are, brightness, and auto_write. Since I connected all my NeoPixels to each other, I don't have to worry about needing multiple onboardings. The switches are also pretty simple, the only thing you really need to add is what pin they are. The direction just states that it's an input and the pull just states that you need to pull up to not use it (i.e., you need to press down to use it). Finally, I set some constants to RGB values, as NeoPixels only read RGB values and this just makes it so I don't have to write out the whole thing each time.
 
